@@ -1,0 +1,26 @@
+{
+  "name": "overwatch-patch-notes-discord-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "check-once": "npm run build && node dist/check-once.js",
+    "preview:nov3": "npm run build && node dist/preview.js patch-2026-11-03",
+    "preview:nov5": "npm run build && node dist/preview.js patch-2026-11-05",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
