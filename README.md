@@ -32,12 +32,12 @@ Ces prévisualisations ne modifient pas l’état du dernier patch publié par l
 
 ## Automatisation gratuite avec GitHub Actions
 
-Le workflow `.github/workflows/patch-notes.yml` lance une vérification par jour vers 20 h 05, heure de Paris, puis s’arrête. Comme GitHub planifie en UTC, deux déclenchements sont filtrés selon l’heure locale afin de suivre le passage entre heure d’hiver et heure d’été. Le bot n’apparaît pas en ligne en permanence et GitHub peut retarder l’horaire prévu.
+Le workflow `.github/workflows/patch-notes.yml` lance une vérification deux fois par jour (18 h 05 et 19 h 05 UTC). GitHub peut retarder ces déclenchements. Chaque exécution compare le dernier patch publié avec `data/last-posted.json`, puis committe ce fichier après une publication afin d’éviter les doublons.
 
 1. Créez un dépôt GitHub pour ce projet et placez les fichiers du projet à sa racine.
 2. Dans **Settings → Secrets and variables → Actions**, ajoutez les secrets `DISCORD_TOKEN` et `DISCORD_CHANNEL_ID`. Ne poussez jamais le fichier `.env`.
 3. Dans l’onglet **Actions**, activez le workflow, puis lancez **Overwatch patch notes → Run workflow** pour le tester.
 
-Le workflow conserve l’identifiant du dernier patch dans le cache GitHub afin d’éviter les doublons entre deux exécutions. Les runners standard sont gratuits pour les dépôts publics, tandis que les dépôts privés utilisent le quota inclus dans le forfait GitHub.
+Le workflow conserve l’identifiant du dernier patch dans `data/last-posted.json`, versionné dans le dépôt, afin d’éviter les doublons entre deux exécutions. Il a besoin de la permission d’écriture sur le dépôt pour committer ce fichier : si la branche `main` est protégée, autorisez GitHub Actions à pousser ou adaptez la règle. Les runners standard sont gratuits pour les dépôts publics, tandis que les dépôts privés utilisent le quota inclus dans le forfait GitHub.
 
 Ne lancez pas `npm start` en même temps que GitHub Actions, afin d’éviter les publications en double.

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: overwatch-patch-check
@@ -18,45 +18,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check Paris local time
-        id: paris-time
-        run: echo "hour=$(TZ=Europe/Paris date +'%H')" >> "$GITHUB_OUTPUT"
-
       - name: Check out repository
-        if: github.event_name == 'workflow_dispatch' || steps.paris-time.outputs.hour == '20'
         uses: actions/checkout@v4
 
       - name: Set up Node.js
-        if: github.event_name == 'workflow_dispatch' || steps.paris-time.outputs.hour == '20'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
       - name: Install dependencies
-        if: github.event_name == 'workflow_dispatch' || steps.paris-time.outputs.hour == '20'
         run: npm ci
 
-      - name: Restore last-patch state
-        if: github.event_name == 'workflow_dispatch' || steps.paris-time.outputs.hour == '20'
-        uses: actions/cache/restore@v4
-        with:
-          path: data/last-posted.json
-          key: overwatch-patch-state-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            overwatch-patch-state-
-
       - name: Check and publish patch note
-        id: publish
-        if: github.event_name == 'workflow_dispatch' || steps.paris-time.outputs.hour == '20'
         run: npm run check-once
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
 
-      - name: Save last-patch state
-        if: steps.publish.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: data/last-posted.json
-          key: overwatch-patch-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Commit last-patch state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/last-posted.json
+          if git diff --cached --quiet; then
+            echo "Aucun nouveau patch note à enregistrer."
+          else
+            git commit -m "Enregistre le dernier patch note publié"
+            git push
+          fi
